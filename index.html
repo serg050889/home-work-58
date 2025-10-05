@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hash Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 30px auto;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        h2 {
+            color: #333;
+        }
+        input, button {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+<h2>🔐 Hash Generator Demo</h2>
+
+<section>
+    <h3>1️⃣ Генерація простого SHA-256 хешу</h3>
+    <input id="textInput" placeholder="Введіть текст..." />
+    <button id="hashBtn">Згенерувати хеш</button>
+    <div class="result" id="hashResult"></div>
+</section>
+
+<hr>
+
+<section>
+    <h3>2️⃣ Генерація паролю (PBKDF2)</h3>
+    <input id="passwordInput" placeholder="Пароль" type="password" />
+    <input id="saltInput" placeholder="Сіль (salt)" />
+    <button id="passBtn">Згенерувати хеш пароля</button>
+    <div class="result" id="passResult"></div>
+</section>
+
+<hr>
+
+<section>
+    <h3>3️⃣ Перевірка пароля</h3>
+    <input id="verifyPasswordInput" placeholder="Введіть пароль для перевірки" type="password" />
+    <button id="verifyBtn">Перевірити</button>
+    <div class="result" id="verifyResult"></div>
+</section>
+
+<script type="module">
+    import { generateHash } from './generateHash.js';
+    import { generatePasswordHash } from './generatePasswordHash.js';
+    import { verifyPassword } from './verifyPassword.js';
+
+    let lastHash = '';
+    let lastSalt = '';
+
+    document.getElementById('hashBtn').addEventListener('click', async () => {
+        const text = document.getElementById('textInput').value;
+        const hash = await generateHash(text);
+        document.getElementById('hashResult').textContent = hash;
+    });
+
+    document.getElementById('passBtn').addEventListener('click', async () => {
+        const password = document.getElementById('passwordInput').value;
+        const salt = document.getElementById('saltInput').value || 'defaultSalt';
+        const hash = await generatePasswordHash(password, salt);
+        lastHash = hash;
+        lastSalt = salt;
+        document.getElementById('passResult').textContent = hash;
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', async () => {
+        const inputPassword = document.getElementById('verifyPasswordInput').value;
+        const isMatch = await verifyPassword(inputPassword, lastHash, lastSalt);
+        document.getElementById('verifyResult').textContent = isMatch
+            ? '✅ Пароль вірний!'
+            : '❌ Пароль невірний!';
+    });
+</script>
+</body>
+</html>
